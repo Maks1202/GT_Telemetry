@@ -2,7 +2,11 @@
 
 Scheme: Semantic Versioning. Policy: `.ai/shared/VERSIONING.md`.
 
-Current version: `0.20.4` in `apps/server` and `apps/web`.
+Current version: `0.21.0` in `apps/server` and `apps/web`.
+
+## 0.21.0
+
+- Live and lap 2D PATH markers show speed in km/h beside the car arrow; SPEED gauges unchanged.
 
 ## 0.20.4
 

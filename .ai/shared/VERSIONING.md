@@ -6,12 +6,12 @@ Architect owns the number. Developer, Reviewer, SysAdmin, and Designer do not ch
 
 ## Current version
 
-`0.20.4` in both product packages. They stay identical.
+`0.21.0` in both product packages. They stay identical.
 
 - `apps/server/pyproject.toml`
 - `apps/web/package.json`
 
-`0.20.4` thickens the 3D lap path and zooms the pedal graph when the camera nears the car. The next bump happens only at a later code closeout. Do not edit version files under `legacy/`.
+`0.21.0` shows km/h beside the live and lap 2D path car markers. The next bump happens only at a later code closeout. Do not edit version files under `legacy/`.
 
 ## When the number changes
 

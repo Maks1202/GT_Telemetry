@@ -1,6 +1,6 @@
 # LIVE-SPEED-MARKER-001
 
-Status: AUTHORIZED (Develop)
+Status: CLOSED
 
 ## Goal
 

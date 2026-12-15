@@ -41,6 +41,7 @@
 | LAP-VIEW-3D-005 | develop | CLOSED | deleted after ff-merge | Approved | ff-merge to main | Fat 3D path + graph zoom near car |
 | OPS-MINT-HOST-001 | sysadmin | CLOSED | main | n/a | n/a | Mint host clone + systemd API/web autostart |
 | OPS-MINT-DATA-MIGRATE-001 | sysadmin | AUTHORIZED | main | n/a | n/a | Copy Mac data/ to mint + rewrite jsonl paths |
+| LIVE-SPEED-MARKER-001 | develop | CLOSED | deleted after ff-merge | Approved | ff-merge to main | km/h label at live + lap 2D path markers |
 
 ## 2026-10-18 — BOOTSTRAP-MULTI-AGENT-PROCESS-001
 
@@ -214,3 +215,9 @@
 - Asked by: PO. Mint host as always-on native server with systemd boot autostart.
 - SysAdmin: SYSADMIN_DONE. Clone at `/home/maks/Projects/GT_Telemetry`, units `gt-telemetry-api` / `gt-telemetry-web`, health and web 200, both enabled. No host reboot.
 - Closeout: ops report committed; task CLOSED. No SemVer bump (ops only).
+
+## 2026-12-16 — LIVE-SPEED-MARKER-001
+
+- Asked by: PO. Option A: km/h beside car marker on live + lap 2D PATH; gauges kept.
+- Develop: `161f473` on feature branch. Review (Bugbot): Approved; nits only (duplicate helper, same colors already).
+- Closeout: ff-merge to main, branch deleted, version `0.21.0` (MINOR).
