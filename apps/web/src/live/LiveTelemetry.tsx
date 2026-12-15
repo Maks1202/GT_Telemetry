@@ -81,6 +81,8 @@ const VIEW_SCALE_MIN = 1;
 const VIEW_SCALE_MAX = 40;
 const ARROW_LENGTH_PX = 18;
 const ARROW_HALF_WIDTH_PX = 6;
+const SPEED_LABEL_FONT = "11px system-ui, sans-serif";
+const SPEED_LABEL_SIDE_OFFSET_PX = 14;
 const COAST_PEDAL = 3;
 const PEDAL_BUCKET = 10;
 const COAST_STROKE = "#8a8a8a";
@@ -318,6 +320,41 @@ function drawArrow(
   context.closePath();
   context.fillStyle = "#ffb020";
   context.fill();
+}
+
+function drawSpeedLabel(
+  context: CanvasRenderingContext2D,
+  carX: number,
+  carY: number,
+  forwardX: number,
+  forwardZ: number,
+  scale: number,
+  speedKmh: number,
+) {
+  const screenX = forwardX * scale;
+  const screenY = forwardZ * scale;
+  const screenLength = Math.hypot(screenX, screenY);
+  if (!(screenLength > 1e-6)) {
+    return;
+  }
+  const dirX = screenX / screenLength;
+  const dirY = screenY / screenLength;
+  const sideX = -dirY;
+  const sideY = dirX;
+  const half = ARROW_LENGTH_PX / 2;
+  const tailX = carX - dirX * half;
+  const tailY = carY - dirY * half;
+  const labelX = tailX + sideX * SPEED_LABEL_SIDE_OFFSET_PX;
+  const labelY = tailY + sideY * SPEED_LABEL_SIDE_OFFSET_PX;
+  const text = `${formatSpeed(speedKmh)} km/h`;
+  context.font = SPEED_LABEL_FONT;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineWidth = 3;
+  context.strokeStyle = "#121212";
+  context.strokeText(text, labelX, labelY);
+  context.fillStyle = "#ffffff";
+  context.fillText(text, labelX, labelY);
 }
 
 function includeBounds(bounds: Bounds | null, x: number, z: number): Bounds {
@@ -641,6 +678,7 @@ function drawPath(
   orientation: Orientation,
   edges: SavedEdges,
   camera: PathCamera | null,
+  speedKmh: number | null,
 ) {
   const cssWidth = canvas.clientWidth;
   const cssHeight = canvas.clientHeight;
@@ -691,6 +729,9 @@ function drawPath(
   const latest = points[points.length - 1];
   const [carX, carY] = project(latest.x, latest.z);
   drawArrow(context, carX, carY, heading[0], heading[1], view.scale);
+  if (speedKmh !== null) {
+    drawSpeedLabel(context, carX, carY, heading[0], heading[1], view.scale, speedKmh);
+  }
 }
 
 function finitePedal(value: number | null | undefined): number | null {
@@ -889,6 +930,7 @@ export function LiveTelemetry() {
     let dragX = 0;
     let dragY = 0;
     const heldView: PathCamera = { scale: 1, panX: 0, panY: 0 };
+    let markerSpeedKmh: number | null = null;
 
     let stopped = false;
     let socket: WebSocket | null = null;
@@ -896,13 +938,13 @@ export function LiveTelemetry() {
 
     const paint = () => {
       if (!userView) {
-        drawPath(pathCanvas, pathPoints, orientation, savedEdges, null);
+        drawPath(pathCanvas, pathPoints, orientation, savedEdges, null, markerSpeedKmh);
         return;
       }
       heldView.scale = viewScale;
       heldView.panX = viewPanX;
       heldView.panY = viewPanY;
-      drawPath(pathCanvas, pathPoints, orientation, savedEdges, heldView);
+      drawPath(pathCanvas, pathPoints, orientation, savedEdges, heldView, markerSpeedKmh);
     };
 
     const adoptFit = (fitted: PathCamera) => {
@@ -1178,6 +1220,7 @@ export function LiveTelemetry() {
     };
 
     const showDown = () => {
+      markerSpeedKmh = null;
       writeStatus(status, false);
       writeCar(car, { carCode: null, carName: null });
       writeTrack(track, trackLabel);
@@ -1232,6 +1275,7 @@ export function LiveTelemetry() {
           writePedal(throttleFill, throttleValue, message.throttle);
           writePedal(brakeFill, brakeValue, message.brake);
           writeReading(speed, message.speedKmh, formatSpeed);
+          markerSpeedKmh = finiteComponent(message.speedKmh);
           writeReading(rpm, message.rpm, formatRpm);
           writeReading(gear, message.gear, formatWhole);
           writeReading(lap, message.lap, formatWhole);

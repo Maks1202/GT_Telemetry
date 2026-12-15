@@ -23,6 +23,8 @@ const VIEW_SCALE_MIN = 1;
 const VIEW_SCALE_MAX = 40;
 const ARROW_LENGTH_PX = 18;
 const ARROW_HALF_WIDTH_PX = 6;
+const SPEED_LABEL_FONT = "11px system-ui, sans-serif";
+const SPEED_LABEL_SIDE_OFFSET_PX = 14;
 const COAST_PEDAL = 3;
 const PEDAL_BUCKET = 10;
 const COAST_STROKE = "#8a8a8a";
@@ -203,6 +205,41 @@ function drawArrow(
   context.closePath();
   context.fillStyle = "#ffb020";
   context.fill();
+}
+
+function drawSpeedLabel(
+  context: CanvasRenderingContext2D,
+  carX: number,
+  carY: number,
+  forwardX: number,
+  forwardZ: number,
+  scale: number,
+  speedKmh: number,
+) {
+  const screenX = forwardX * scale;
+  const screenY = forwardZ * scale;
+  const screenLength = Math.hypot(screenX, screenY);
+  if (!(screenLength > 1e-6)) {
+    return;
+  }
+  const dirX = screenX / screenLength;
+  const dirY = screenY / screenLength;
+  const sideX = -dirY;
+  const sideY = dirX;
+  const half = ARROW_LENGTH_PX / 2;
+  const tailX = carX - dirX * half;
+  const tailY = carY - dirY * half;
+  const labelX = tailX + sideX * SPEED_LABEL_SIDE_OFFSET_PX;
+  const labelY = tailY + sideY * SPEED_LABEL_SIDE_OFFSET_PX;
+  const text = `${formatSpeed(speedKmh)} km/h`;
+  context.font = SPEED_LABEL_FONT;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.lineWidth = 3;
+  context.strokeStyle = GRAPH_MARKER_OUTLINE;
+  context.strokeText(text, labelX, labelY);
+  context.fillStyle = GRAPH_MARKER_LINE;
+  context.fillText(text, labelX, labelY);
 }
 
 function includeBounds(bounds: Bounds | null, x: number, z: number): Bounds {
@@ -820,6 +857,21 @@ export function LapView({ lapId }: LapViewProps) {
       const point = samples[selectedIndex];
       const [carX, carY] = project(point.x, point.z);
       drawArrow(context, carX, carY, heading[0], heading[1], view.scale);
+      const speedMps =
+        typeof point.speedMps === "number" && Number.isFinite(point.speedMps)
+          ? point.speedMps
+          : null;
+      if (speedMps !== null) {
+        drawSpeedLabel(
+          context,
+          carX,
+          carY,
+          heading[0],
+          heading[1],
+          view.scale,
+          speedMps * MPS_TO_KMH,
+        );
+      }
     };
 
     const paintGraph = () => {
